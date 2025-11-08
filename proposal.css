@@ -1,0 +1,186 @@
+/* Basic Reset and Setup */
+body, html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden; /* Prevents manual scrolling */
+    font-family: 'Georgia', serif;
+    background-color: #fce4ec; /* Light pink background */
+    color: #333;
+}
+
+#scroll-container {
+    width: 100%;
+    transform: translateY(0);
+    /* Initially, no animation is applied */
+}
+
+/* --- Class added by JavaScript to START the scroll --- */
+#scroll-container.start-scroll {
+    /* Duration: 60s total scroll time. NO DELAY here. */
+    animation: slow-scroll 60s linear forwards;
+}
+
+/* Define the structure for each section */
+.page-section {
+    width: 100%;
+    height: 100vh; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* --- Opening Text Styling (Content 0) --- */
+.welcome-text p {
+    font-size: 3.5em;
+    color: #c2185b;
+    max-width: 80%;
+    margin: 0;
+    opacity: 1; /* Ensure text starts fully visible */
+}
+
+/* --- Class added by JavaScript to START the fade --- */
+.welcome-text p.start-fade {
+    /* Animation timed to complete fade during the initial scroll */
+    animation: text-fade-scroll 60s linear forwards; 
+}
+
+
+/* --- Styling for the Love Declaration (Content 1) --- */
+.content-1 .love-declaration {
+    font-size: 2.2em; 
+    line-height: 1.4;
+    color: #4a148c; /* Deep Violet/Purple for strong emotion */
+    max-width: 70%;
+    text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.5); 
+    
+    /* Start the text invisible, will be made visible by .fade-in class */
+    opacity: 0; 
+}
+
+/* Highlight the most important line */
+.content-1 .love-declaration strong {
+    font-weight: 900;
+    color: #e91e63; /* Use the heart red color */
+    display: block; /* Force the line onto its own line for impact */
+    margin-top: 20px;
+}
+
+/* New: Animation for the Content 1 text fade-in */
+.content-1.fade-in .love-declaration {
+    animation: content-fade-in 5s ease-out forwards; /* 5s fade-in duration */
+}
+
+.placeholder-text {
+    font-size: 2em;
+    color: #888;
+}
+
+/* --- Keyframe Animation for Auto-Scrolling --- */
+@keyframes slow-scroll {
+    0% {
+        transform: translateY(0);
+    }
+    
+    /* Content 1 arrives at the center (15 seconds elapsed) */
+    25% { 
+        transform: translateY(-100vh); 
+    }
+    
+    /* PAUSE: Hold Content 1 in the center for 20 seconds total (35 seconds elapsed) */
+    58.33% { 
+        transform: translateY(-100vh); 
+    }
+    
+    /* RESUME: Scroll to Content 2 and beyond */
+    100% {
+        /* Scrolls to reveal all content sections */
+        transform: translateY(-300vh); 
+    }
+}
+
+/* --- Keyframe Animation for Fading Out the Opening Text while Scrolling --- */
+@keyframes text-fade-scroll {
+    0% { opacity: 1; }
+    
+    /* Fade should complete during the first 15% of the 60s scroll duration */
+    10% { opacity: 1; } 
+    15% { opacity: 0; } 
+    
+    /* Ensure it remains hidden */
+    100% { opacity: 0; }
+}
+
+/* New: Keyframe for Content 1 text fade-in */
+@keyframes content-fade-in {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+
+/* --- Background Animation Setup --- */
+.heart-animation-background {
+    position: fixed; 
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none; 
+    z-index: 0; 
+}
+
+/* Styling for the individual heart emoji elements */
+.heart-animation-background span {
+    position: absolute;
+    display: block;
+    font-size: 30px; /* Base size for the emoji */
+    color: #e91e63; /* Heart color */
+    bottom: -50px; /* Start hearts off-screen at the bottom */
+    opacity: 0.35; /* Slightly increased opacity for better presence */
+    line-height: 1; /* Essential for correct vertical alignment of emojis */
+    
+    animation: animate-heart 50s linear infinite; /* Long animation duration for slow movement */
+}
+
+/* Keyframe for the slow upward movement and size/opacity changes */
+@keyframes animate-heart {
+    0% {
+        transform: translateY(0) scale(1);
+        opacity: 0.35;
+    }
+    50% {
+        opacity: 0.15; /* Fade out slightly mid-way to simulate depth */
+    }
+    100% {
+        transform: translateY(-110vh) scale(1.5); /* Move up and grow slightly */
+        opacity: 0;
+    }
+}
+
+/* --- Randomize the starting position, size, and speed for variation (20 hearts) --- */
+
+.heart-animation-background span:nth-child(1) { left: 10%; animation-duration: 40s; animation-delay: 0s; transform: scale(1.2); }
+.heart-animation-background span:nth-child(2) { left: 20%; font-size: 35px; animation-duration: 55s; animation-delay: 15s; transform: scale(0.9); }
+.heart-animation-background span:nth-child(3) { left: 35%; animation-duration: 35s; animation-delay: 5s; transform: scale(1.1); }
+.heart-animation-background span:nth-child(4) { left: 50%; font-size: 25px; animation-duration: 65s; animation-delay: 20s; transform: scale(1.3); }
+.heart-animation-background span:nth-child(5) { left: 65%; animation-duration: 45s; animation-delay: 10s; transform: scale(0.8); }
+.heart-animation-background span:nth-child(6) { left: 75%; font-size: 40px; animation-duration: 70s; animation-delay: 25s; transform: scale(1.5); }
+.heart-animation-background span:nth-child(7) { left: 88%; animation-duration: 50s; animation-delay: 0s; transform: scale(1.0); }
+.heart-animation-background span:nth-child(8) { left: 5%; font-size: 32px; animation-duration: 60s; animation-delay: 30s; transform: scale(1.1); }
+.heart-animation-background span:nth-child(9) { left: 45%; animation-duration: 48s; animation-delay: 8s; transform: scale(0.95); }
+.heart-animation-background span:nth-child(10) { left: 95%; font-size: 38px; animation-duration: 52s; animation-delay: 12s; transform: scale(1.4); }
+.heart-animation-background span:nth-child(11) { left: 15%; animation-duration: 42s; animation-delay: 3s; transform: scale(1.05); }
+.heart-animation-background span:nth-child(12) { left: 25%; font-size: 33px; animation-duration: 58s; animation-delay: 18s; transform: scale(1.25); }
+.heart-animation-background span:nth-child(13) { left: 30%; animation-duration: 38s; animation-delay: 7s; transform: scale(0.85); }
+.heart-animation-background span:nth-child(14) { left: 40%; font-size: 28px; animation-duration: 62s; animation-delay: 22s; transform: scale(1.15); }
+.heart-animation-background span:nth-child(15) { left: 55%; animation-duration: 47s; animation-delay: 13s; transform: scale(1.35); }
+.heart-animation-background span:nth-child(16) { left: 70%; font-size: 37px; animation-duration: 72s; animation-delay: 27s; transform: scale(0.9); }
+.heart-animation-background span:nth-child(17) { left: 80%; animation-duration: 53s; animation-delay: 2s; transform: scale(1.45); }
+.heart-animation-background span:nth-child(18) { left: 8%; font-size: 29px; animation-duration: 68s; animation-delay: 32s; transform: scale(1.0); }
+.heart-animation-background span:nth-child(19) { left: 52%; animation-duration: 49s; animation-delay: 9s; transform: scale(1.2); }
+.heart-animation-background span:nth-child(20) { left: 90%; font-size: 31px; animation-duration: 57s; animation-delay: 14s; transform: scale(0.8); }

@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be Mine?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Georgia', serif;
+            background-color: #fce4ec;
+            color: #333;
+        }
+
+        /* Heart background animation */
+        .heart-animation-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .heart-animation-background span {
+            position: absolute;
+            display: block;
+            font-size: 30px;
+            color: #e91e63;
+            bottom: -50px;
+            opacity: 0.35;
+            line-height: 1;
+            animation: animate-heart 50s linear infinite;
+        }
+
+        @keyframes animate-heart {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 0.35;
+            }
+            50% {
+                opacity: 0.15;
+            }
+            100% {
+                transform: translateY(-110vh) scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        .heart-animation-background span:nth-child(1) { left: 10%; animation-duration: 40s; animation-delay: 0s; }
+        .heart-animation-background span:nth-child(2) { left: 20%; font-size: 35px; animation-duration: 55s; animation-delay: 15s; }
+        .heart-animation-background span:nth-child(3) { left: 35%; animation-duration: 35s; animation-delay: 5s; }
+        .heart-animation-background span:nth-child(4) { left: 50%; font-size: 25px; animation-duration: 65s; animation-delay: 20s; }
+        .heart-animation-background span:nth-child(5) { left: 65%; animation-duration: 45s; animation-delay: 10s; }
+        .heart-animation-background span:nth-child(6) { left: 75%; font-size: 40px; animation-duration: 70s; animation-delay: 25s; }
+        .heart-animation-background span:nth-child(7) { left: 88%; animation-duration: 50s; animation-delay: 0s; }
+        .heart-animation-background span:nth-child(8) { left: 5%; font-size: 32px; animation-duration: 60s; animation-delay: 30s; }
+
+        /* Main container */
+        #proposal-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Individual sections */
+        .section {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            box-sizing: border-box;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 1.5s ease;
+        }
+
+        .section.active {
+            display: flex !important;
+            opacity: 1 !important;
+            z-index: 10 !important;
+        }
+
+        .section.fade-out {
+            opacity: 0;
+        }
+
+        /* Opening section */
+        #section-0 p {
+            font-size: 2.5em;
+            color: #c2185b;
+            max-width: 80%;
+            line-height: 1.4;
+        }
+
+        /* Love declaration */
+        #section-1 .content {
+            font-size: 1.8em;
+            line-height: 1.6;
+            color: #4a148c;
+            max-width: 75%;
+            text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.85);
+            padding: 30px;
+            border-radius: 20px;
+        }
+
+        #section-1 .content strong {
+            font-weight: 900;
+            color: #e91e63;
+            display: block;
+            margin-top: 30px;
+            font-size: 1.2em;
+            /* ENHANCEMENT */
+            text-shadow: 0 0 5px rgba(233, 30, 99, 0.4);
+            transform: scale(1.02);
+            transition: transform 0.3s ease;
+        }
+
+        /* Reasons section */
+        #section-2 h2 {
+            font-size: 2.5em;
+            color: #c2185b;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 20px 40px;
+            border-radius: 15px;
+        }
+
+        .reasons-list {
+            max-width: 700px;
+            text-align: left;
+            width: 100%;
+        }
+
+        .reason-item {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px 30px;
+            margin: 15px 0;
+            border-radius: 15px;
+            border-left: 5px solid #e91e63;
+            font-size: 1.3em;
+            color: #4a148c;
+            opacity: 1;
+            transform: translateX(0);
+            transition: all 0.6s ease;
+        }
+
+        .reason-item.show {
+            opacity: 1 !important;
+            transform: translateX(0);
+        }
+
+        .reason-item .emoji {
+            font-size: 1.5em;
+            margin-right: 15px;
+        }
+
+        /* Promise section */
+        #section-3 .content {
+            font-size: 2em;
+            line-height: 1.6;
+            color: #4a148c;
+            max-width: 80%;
+            font-style: italic;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 30px;
+            border-radius: 20px;
+        }
+
+        #section-3 .content strong {
+            color: #e91e63;
+            font-weight: 700;
+        }
+
+        /* Section 4 Styling */
+        #section-4 {
+            background: linear-gradient(135deg, rgba(252, 228, 236, 0.95) 0%, rgba(248, 187, 208, 0.95) 100%);
+        }
+
+        #section-4 .content {
+            /* ENHANCEMENT: Increased size for powerful statement */
+            font-size: 2.2em; 
+            line-height: 1.8;
+            color: #4a148c;
+            max-width: 85%;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 35px;
+            border-radius: 20px;
+            overflow-y: auto; 
+            max-height: 80vh;
+        }
+        
+        #section-4 .content p {
+            /* ENHANCEMENT: Highlight the main Telugu appeal */
+            font-size: 1.1em; 
+            line-height: 1.4;
+            margin-bottom: 25px;
+        }
+
+        /* Final question section (Section 5) */
+        #section-5 h1 {
+            /* ENHANCEMENT: Increased size */
+            font-size: 4em; 
+            color: #c2185b;
+            margin-bottom: 30px;
+            animation: pulse 1.5s ease-in-out infinite; /* ENHANCEMENT: Slightly faster pulse */
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.08); /* ENHANCEMENT: Deeper pulse effect */
+            }
+        }
+
+        #section-5 .subtitle {
+            font-size: 1.8em;
+            color: #4a148c;
+            margin-bottom: 60px;
+        }
+
+        /* Section 6 Styling */
+        #section-6 {
+            background: #4a148c; /* Deep Violet/Purple */
+        }
+        #section-6 h2 {
+            font-size: 3em;
+            color: white;
+        }
+        
+        /* Button Styles */
+        .button-container {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            align-items: center;
+            flex-direction: row; 
+        }
+        
+        /* New container for the 'No' response prompt */
+        .no-response-prompt {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 30px;
+            max-width: 80%;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        .no-response-prompt.show {
+            display: flex;
+        }
+        .no-response-prompt p {
+            font-size: 1.2em;
+            color: #e91e63;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+
+        .proposal-button {
+            /* ENHANCEMENT: Increased button size */
+            padding: 30px 70px; 
+            font-size: 2em;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Georgia', serif;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .proposal-button.yes {
+            background: linear-gradient(135deg, #e91e63 0%, #c2185b 100%);
+            color: white;
+        }
+
+        .proposal-button.yes:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 30px rgba(233, 30, 99, 0.4);
+        }
+
+        .proposal-button.no {
+            background: rgba(255, 255, 255, 0.8);
+            color: #888;
+            position: relative;
+        }
+
+        .proposal-button.no:hover {
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        .proposal-button.google-form {
+            background: linear-gradient(135deg, #4285F4 0%, #34A853 100%); /* Google colors */
+            color: white;
+            padding: 15px 30px;
+            font-size: 1.5em;
+            text-decoration: none;
+            margin-top: 10px;
+        }
+
+        /* Response section */
+        #response-section {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        #response-section.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        #response-section h1 {
+            font-size: 4em;
+            color: #e91e63;
+            margin-bottom: 30px;
+            animation: celebrate 0.8s ease-in-out;
+        }
+
+        @keyframes celebrate {
+            0%, 100% {
+                transform: scale(1) rotate(0deg);
+            }
+            25% {
+                transform: scale(1.2) rotate(-5deg);
+            }
+            75% {
+                transform: scale(1.2) rotate(5deg);
+            }
+        }
+
+        #response-section p {
+            font-size: 2em;
+            color: #4a148c;
+            max-width: 70%;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        /* Navigation controls */
+        .nav-controls {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            z-index: 50;
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-button {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(233, 30, 99, 0.8);
+            border: none;
+            color: white;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-button:hover {
+            background: rgba(233, 30, 99, 1);
+            transform: scale(1.1);
+        }
+
+        .nav-button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* Progress indicator */
+        .progress-dots {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            display: flex;
+            gap: 12px;
+        }
+
+        .progress-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(233, 30, 99, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .progress-dot.active {
+            background: rgba(233, 30, 99, 1);
+            transform: scale(1.3);
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            #section-0 p {
+                font-size: 1.8em;
+            }
+
+            #section-1 .content {
+                font-size: 1.3em;
+            }
+
+            #section-2 h2 {
+                font-size: 2em;
+            }
+
+            .reason-item {
+                font-size: 1.1em;
+                padding: 15px 20px;
+            }
+
+            #section-3 .content {
+                font-size: 1.5em;
+            }
+
+            #section-4 .content { /* Updated font size for mobile */
+                font-size: 1.5em;
+            }
+
+            #section-5 h1 {
+                font-size: 2.5em;
+            }
+
+            #section-5 .subtitle {
+                font-size: 1.3em;
+            }
+
+            .button-container {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .proposal-button {
+                padding: 20px 50px;
+                font-size: 1.5em;
+            }
+
+            .nav-controls {
+                bottom: 20px;
+                right: 20px;
+            }
+
+            .nav-button {
+                width: 45px;
+                height: 45px;
+            }
+
+            #response-section h1 {
+                font-size: 2.5em;
+            }
+
+            #response-section p {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="heart-animation-background">
+        <span>♥</span><span>♥</span><span>♥</span><span>♥</span>
+        <span>♥</span><span>♥</span><span>♥</span><span>♥</span>
+    </div>
+
+    <div id="proposal-container">
+        <div class="section active" id="section-0">
+            <p>You already know how much I love you, but this time let's see it in a different perspective</p>
+            <p style="font-size: 0.6em; color: #888; margin-top: 30px;">⏳ Moving to next section in 3 seconds... or use arrow buttons →</p>
+        </div>
+
+        <div class="section" id="section-1">
+            <div class="content">
+                Lahari, my bondam, you are literally the first love of my life. I have never loved a person so much, and I don't plan to love anybody else.
+                <br><br>
+                I NEED YOU is something that I can shout and say. I LOVE YOU is something that I can shout and say. I can move on from you is also something that I can say, definitely not instantly but over time.
+                <strong>BUT THEN I CAN SHOUT THE LOUDEST AND SAY FOR A FACT THAT I DON'T WANT TO MOVE ON FROM YOU.</strong>
+            </div>
+        </div>
+
+        <div class="section" id="section-2">
+            <div class="content" style="font-size: 2em; line-height: 1.6; color: #4a148c; max-width: 85%; background: rgba(255, 255, 255, 0.85); padding: 35px; border-radius: 20px; overflow-y: auto; max-height: 80vh;">
+                Nana bondam, nak unna prema nik telsu, nuvvu entaga kavalo nik telsu, nannu nammu chaala baaga chusukunta.
+                <br><br>
+                umm malli oo saari chepta em undi<br>amma laaga premista, nana laaga kaapadukunta, anna laaga godava padta, nuv chicken ni chusi ela egurutuav, ninnu chusi anta kanta ekku eguruta....chaaala pichi example naaku telsu, kaani anta excitement untadi nak ninnu chusinappudu.... and lastly forever bakka laaga manchiga unta neeto.
+                <br><br>
+                <strong style="color: #e91e63; font-size: 1.1em;">Nizam cheptuna.... neeto undadaaniki padi yuddalu koda suluvu, kaani duram avvadaaniki padalsina oka yuddam narakam</strong>
+                <br><br>
+                💕
+            </div>
+        </div>
+
+        <div class="section" id="section-3">
+            <div class="content" style="font-size: 1.8em; line-height: 1.6; color: #4a148c; max-width: 85%; background: rgba(255, 255, 255, 0.85); padding: 35px; border-radius: 20px; overflow-y: auto; max-height: 80vh; text-align: left;">
+                Asalu nenu em chusa ani anta confident una antava ni vishayam lo. Nenu ni lo em chusano telidu ra, padipoya anthe. Kaani naa lo em chusano cheppa gelta.
+                <br><br>
+                Starting ae na kopam tho chedamu, nizam ra ni deggira una antha patience ekkada ledu. Ni deggira enta kopam ochina chaala aapukunta ra, enta chirak ochina lopala aapukunta. Porapaatuna ni mokham kanipiste mottanike karigipota. Ooo chinni bujji pilla laaga anipistav ra nuvvu.
+                <br><br>
+                Inkem chusanu antava naalo, nak ayte idhe chaala ekkuva, naa kopam, naa emotions kanta ni daaniki ekku value ista. Naaku ayte adhe sakshyam nuv entha laaga kavali ani.
+                <br><br>
+                Idi ochindi nuv edo chesinanduku kaadu, idi poyedi nuv edo cheste kaadu. Kaani kalisi unte matram jeevitam mottam <strong style="color: #e91e63;">I can assure you:</strong>
+                <br><br>
+                <div style="margin-left: 30px; font-size: 0.95em;">
+                    1) Complete attention<br>
+                    2) Baby treatment<br>
+                    3) Total respect<br>
+                    4) Forever support<br>
+                    5) Infinite love<br>
+                </div>
+                <br><br>
+                ivi ani ippatki kaadu eppatki untayi 
+                <br>
+                ivve kaadu inka chaaala chaaaala untayi
+                <br>
+                ani raseste experience em chestav
+                <br>
+                ani cheppeste excitement ela feel 
+                <br><br>
+                umm and bondu ga, nik oo support kavali kada, someone who will be with you daily, always supporting you, caring for you, loving you.
+                <br>
+                that one person who you know will hold your hand in a problem, that one person who you know will love u irrespective of everything.. let me be that person kada
+                <br>
+                i dont know, u say nik aa thought asalu raadu... sare valid...but if in case u are scared that tarvata kalisi undakapote baada and stuff...that situation is always there with everyone in your life, nen ane kaad...ala ani we dont stop loving people kada...and trust me nen ayte odiliponu
+                <br><br>
+                ante anukunta...inkem led ig cheppadaaniki...u know im a good person, u know i can take care of you, more importantly u know i love u loads and care for u a lot. i dont know whether u want all that love or not, i have no idea at all. i tho feel from my side, its very rare for soo much love to happen,its even more difficult for me and so i dont wanna lose you. i dont know if you want it or not, but yeah im ready to give it, just give me your hand.
+                <br>
+                sooooo i wish we can be together, i hope we can be together, i pray we can be together...
+                <br>
+                nik oka vishayam ayte telsu, enta serious ga cheptunano ivi anta. decision is offcourse urs, i hope it lands on my side.
+
+                <br><br>
+                if i spend some more time, im sure i can write a lot more paragraphs, but i will end it here.
+            </div>
+        </div>
+
+        <div class="section" id="section-4">
+            <div class="content" style="font-size: 2.2em; line-height: 1.8; color: #4a148c; max-width: 85%; background: rgba(255, 255, 255, 0.85); padding: 35px; border-radius: 20px; overflow-y: auto; max-height: 80vh;">
+                <p style="font-size: 1.1em; line-height: 1.4; margin-bottom: 25px;">
+                    undipo kada ra bondu ga
+                    <br><br>
+                    nuvvu oka daanivi oppuko kada mundu ayte
+                    <br><br>
+                    tarvata andari sangathi chudachu
+                </p>
+                <br>
+                <strong style="color: #e91e63; font-size: 1.2em; display: block; margin-top: 30px;">
+                    em antav ra bondu ga, nammu, NUV UNTE CHAALEY
+                </strong>
+            </div>
+        </div>
+
+        <div class="section" id="section-5">
+            <h1>bondam...i loveeeeeeeeeeeeeee u ma</h1>
+            <p class="subtitle" id="proposalSubtitle">undipovachu kada...em antav?</p>
+            <div class="button-container" id="proposalButtonContainer">
+                <button type="button" class="proposal-button yes" id="yesButton">YES! 💍</button>
+                <button type="button" class="proposal-button no" id="noButton">Let me think...</button>
+            </div>
+            
+            <div class="no-response-prompt" id="noResponsePrompt">
+                <p>It's completely okay. Take all the time you need. When you're ready, click below to share your thoughts privately with me.</p>
+                <a href="#" class="proposal-button google-form" id="googleFormLink" target="_blank">
+                    Share My Thoughts Privately 📝
+                </a>
+                
+                <div style="text-align: left; margin-top: 25px; font-size: 1.1em; color: #4a148c; padding: 15px; border-top: 1px solid #c2185b;">
+                    <p style="font-size: 1.1em; margin-bottom: 10px; color: #e91e63;">*A note from your Bakka*</p>
+                    <p>
+                        rey bondam, what I initiated is wrong aa? like nak first prema ochindi, cheppa and im trying to convince u..is that wrong?? if I remember right, graphs koda adhe chesindi kada...rishi first said no, so she tried, later he accepted....ala nen trying ma..oppukuntav emo ani...suhas also did same kada...nen koda similarly trying ma...
+                        <br><br>
+                        chaala ibbandi petta ninnu ee process lo sorry for that...ayna nuv still thinking about me...thank you for that..
+                        <br><br>
+                        emled ma, ippudu chudu podduna ninchi ninnu intha ibbandi petta, so ippudu fix aypota inka ninnu adagakodadu, ni deggirki tisukoni ravaddu ani...nachadu ninnu troubling so much, if u go back and see, prati saari discussion atle end avtadi...u are troubled and i say inka no more ani....kaaani chaala kavali ra nuvvu, ani saarlu cheptuna ante oohinchuko, chaala chaaala chaaaaaaaala kavali....i know u cant do anything about it....but since i want it sooo much i keep coming back with the same thing
+                        <br><br>
+                        but maybe,me moving on is the only possible thing ra...nuvvu ekkada karige dattu levu...one last time asking...can u ever imagine me as ur partner...ur answer offcourse is nak aa thought ae ledu ani...
+                        <br><br>
+                        nen koda emi cheyaleni situation, will try moving on ra...but gurtu pettuko...there was this person, bakka, who loved me so soooo much ani....
+                        <br><br>
+                        nizam cheptuna i love u, ur pichi, ur navvu, ur edupu, ur tikka, ur face,ur hair, ur fingers, ur nails, ur kopam, ur alaka, ur matalu, ur nadaka, everything ma...idhi adhi ani kaadu....
+                        <br><br>
+                        pakka ga cheppagelta mi amma nana,like ni family tarvata anta la preminchindi nene ani pakka ga cheppagelta....wait wait, like anta ga, ela cheppali, mi amma elaga, she will sacrifice for you, ala same prema undi ra...i can sacrifice stuff for you...
+                        <br><br>
+                        i love you....i wish i could have gotten a life with you...will try moving on....i seriously wish u could be with me....eppudu ana oka 1 month kosam ana karigi undu naato...pichi korika idhi pattinchukoku...
+                    </p>
+                </div>
+                </div>
+        </div>
+        
+        <div class="section" id="section-6">
+            <h2 style="font-size: 3em; color: #e91e63; background: rgba(255, 255, 255, 0.9); padding: 20px 40px; border-radius: 15px;">[NEW SECTION PLACEHOLDER]</h2>
+            <p style="font-size: 1.5em; color: #c2185b; margin-top: 30px;">This section is now ready for your next content idea.</p>
+        </div>
+        
+    </div>
+
+    <div id="response-section">
+        <h1>maaaaaaaa nizamaaa💕 egiri egiri pedtaaa</h1>
+        <p>elaaa asal....sooo sooooooo sooooooooooo lucky nenu....yayyyyyyyyy ra bujji bujji bangaram ayna bondam gaaru...chakodi gaaru jagratta anandam lo korikesta emoooo....ee debbaki kotta peru pettali ga neeku....em pedadam...peru undiiii....cheptaaaa</p>
+    </div>
+
+    <div class="nav-controls">
+        <button class="nav-button" id="prevButton" disabled title="Previous section">←</button>
+        <button class="nav-button" id="nextButton" title="Next section">→</button>
+    </div>
+
+    <div class="progress-dots" id="progressDots">
+        <div class="progress-dot active"></div>
+        <div class="progress-dot"></div>
+        <div class="progress-dot"></div>
+        <div class="progress-dot"></div>
+        <div class="progress-dot"></div>
+        <div class="progress-dot"></div> 
+    </div>
+
+    <script>
+        let currentSection = 0;
+        const totalSections = 6; 
+        const sections = document.querySelectorAll('.section');
+        const prevButton = document.getElementById('prevButton');
+        const nextButton = document.getElementById('nextButton');
+        const progressDots = document.querySelectorAll('.progress-dot');
+        const yesButton = document.getElementById('yesButton');
+        const noButton = document.getElementById('noButton');
+        const responseSection = document.getElementById('response-section');
+        
+        // NEW ELEMENTS for Google Form
+        const noResponsePrompt = document.getElementById('noResponsePrompt');
+        const googleFormLink = document.getElementById('googleFormLink');
+        const proposalButtonContainer = document.getElementById('proposalButtonContainer');
+        const proposalSubtitle = document.getElementById('proposalSubtitle');
+
+        // *** CONFIGURATION: REPLACE THIS WITH YOUR GOOGLE FORM LINK ***
+        const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdClBGc8mtZ-vzsHhoRSryMjmleF-V_3zCS1iqDHvqE0tyOpA/viewform?usp=dialog";
+        // **************************************************************
+
+        // Attach the Google Form URL to the link
+        googleFormLink.href = GOOGLE_FORM_URL;
+        
+        // Navigation functions
+        function showSection(index) {
+            sections.forEach((section, i) => {
+                section.classList.remove('active', 'fade-out');
+                if (i === index) {
+                    section.classList.add('active');
+                }
+            });
+
+            // Update progress dots
+            progressDots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === index);
+            });
+
+            // Update button states
+            prevButton.disabled = index === 0;
+            nextButton.disabled = index === totalSections - 1;
+
+            currentSection = index;
+        }
+
+        // Event listeners for navigation
+        nextButton.addEventListener('click', () => {
+            if (currentSection < totalSections - 1) {
+                showSection(currentSection + 1);
+            }
+        });
+
+        prevButton.addEventListener('click', () => {
+            if (currentSection > 0) {
+                showSection(currentSection - 1);
+            }
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' && currentSection < totalSections - 1) {
+                showSection(currentSection + 1);
+            } else if (e.key === 'ArrowLeft' && currentSection > 0) {
+                showSection(currentSection - 1);
+            }
+        });
+
+        // Auto-advance from first section - CHANGED TO 3 SECONDS
+        setTimeout(() => {
+            showSection(1);
+        }, 3000);
+
+        // Yes button handler
+        yesButton.addEventListener('click', () => {
+            responseSection.classList.add('show');
+            
+            // Create celebration effect
+            createConfetti();
+        });
+
+        // Handler for the "Let me think..." button click (Google Form)
+        noButton.addEventListener('click', () => {
+            // 1. Hide the original buttons and the main subtitle
+            proposalButtonContainer.style.display = 'none';
+            proposalSubtitle.style.display = 'none';
+            
+            // 2. Show the Google Form prompt
+            noResponsePrompt.classList.add('show');
+            
+            // 3. Optional: Alert if the URL hasn't been configured
+            if (GOOGLE_FORM_URL === "YOUR_GOOGLE_FORM_URL") {
+                alert("Remember to replace 'YOUR_GOOGLE_FORM_URL' in the script with the link to your actual Google Form!");
+            }
+        });
+
+        // No button - make it move away (fun trick)
+        const moveNoButton = () => {
+            const x = Math.random() * 200 - 100;
+            const y = Math.random() * 200 - 100;
+            noButton.style.transform = `translate(${x}px, ${y}px)`;
+        };
+        noButton.addEventListener('mouseenter', moveNoButton);
+        
+        // Confetti effect
+        function createConfetti() {
+            const colors = ['#e91e63', '#c2185b', '#f8bbd0', '#fce4ec'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.style.position = 'fixed';
+                    confetti.style.width = '10px';
+                    confetti.style.height = '10px';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.top = '-10px';
+                    confetti.style.borderRadius = '50%';
+                    confetti.style.zIndex = '1000';
+                    confetti.style.pointerEvents = 'none';
+                    document.body.appendChild(confetti);
+
+                    const fall = confetti.animate([
+                        { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                        { transform: `translateY(${window.innerHeight + 50}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+                    ], {
+                        duration: 3000 + Math.random() * 2000,
+                        easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+                    });
+
+                    fall.onfinish = () => confetti.remove();
+                }, i * 30);
+            }
+        }
+    </script>
+</body>
+</html>

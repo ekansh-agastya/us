@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete My Heart</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* CSS Variables for precise alignment */
+        :root {
+            --heart-width: 150px; /* Width of a single heart half */
+            --image-full-width: 300px; /* CRITICAL: Must match total container width (150px + 150px) */
+            --image-half-width: 150px;  /* CRITICAL: Must match --heart-width */
+        }
+        
+        body {
+            overflow: hidden;
+            background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%);
+            font-family: 'Georgia', serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .container {
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: #c2185b;
+            margin-bottom: 60px;
+            opacity: 1;
+            transition: opacity 1s ease;
+        }
+
+        .heart-container {
+            position: relative;
+            width: 300px;
+            height: 270px;
+            margin: 0 auto;
+            cursor: pointer;
+        }
+
+        .heart-half {
+            position: absolute;
+            width: var(--heart-width); /* 150px */
+            height: 270px;
+            transition: none;
+            user-select: none;
+            
+            /* --- Image Settings --- */
+            background-image: url("WhatsApp Image 2025-11-08 at 20.00.56_36719da0.jpg");
+            background-repeat: no-repeat;
+            /* Set combined size for the background image */
+            background-size: var(--image-full-width) 270px; 
+        }
+
+        .heart-half.dragging {
+            cursor: grabbing !important;
+            z-index: 100;
+        }
+
+        .heart-half.snapping {
+            transition: all 0.3s ease-out;
+        }
+
+        /* --- LEFT HEART (Bakka Part) --- */
+        .heart-left {
+            left: 0;
+            /* Mask to apply the half-heart shape to the image */
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 90'%3E%3Cpath fill='white' d='M 50 90 Q 50 70 50 50 Q 50 35 42 22 Q 35 10 25 10 Q 15 10 8 18 Q 0 26 0 40 Q 0 50 10 60 Q 20 70 50 90 Z'/%3E%3C/svg%3E");
+            mask-size: var(--heart-width) 270px;
+            mask-repeat: no-repeat;
+            
+            /* CORRECTED: Position to show pixels 0-150 */
+            background-position: 0 center;
+            
+            transform: translateX(-80px);
+            cursor: grab;
+        }
+
+        /* --- RIGHT HEART (Bondu Part) --- */
+        .heart-right {
+            right: 0;
+            /* Mask to apply the half-heart shape to the image */
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 90'%3E%3Cpath fill='white' d='M 0 90 Q 0 70 0 50 Q 0 35 8 22 Q 15 10 25 10 Q 35 10 42 18 Q 50 26 50 40 Q 50 50 40 60 Q 30 70 0 90 Z'/%3E%3C/svg%3E");
+            mask-size: var(--heart-width) 270px;
+            mask-repeat: no-repeat;
+            
+            /* CORRECTED: Position to show pixels 150-300 */
+            background-position: calc(0px - var(--image-half-width)) center; 
+
+            transform: translateX(80px);
+            cursor: grab;
+        }
+        
+        /* * REMOVED the ::after pseudo-elements.
+         * The pink overlay was removed to show the image clearly.
+         * The mask-image on .heart-half is all that is needed.
+        */
+
+        .heart-container.combined .heart-left {
+            transform: translateX(0);
+        }
+
+        .heart-container.combined .heart-right {
+            transform: translateX(0);
+        }
+
+        .heart-container.expanding {
+            animation: heartExpand 2s ease-out forwards;
+        }
+
+        @keyframes heartExpand {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.5);
+                opacity: 0.8;
+            }
+            100% {
+                transform: scale(3);
+                opacity: 0;
+            }
+        }
+
+        .instruction {
+            margin-top: 40px;
+            font-size: 1.2em;
+            color: #c2185b;
+            font-style: italic;
+            opacity: 1;
+            transition: opacity 1s ease;
+            pointer-events: none;
+        }
+
+        /* Slider styling */
+        .slider-container {
+            margin-top: 50px;
+            width: 300px;
+            margin-left: auto;
+            margin-right: auto;
+            opacity: 1;
+            transition: opacity 1s ease;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: linear-gradient(to right, 
+                rgba(233, 30, 99, 0.3) 0%, 
+                rgba(233, 30, 99, 0.8) 100%);
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #e91e63;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(233, 30, 99, 0.5);
+            transition: transform 0.2s ease;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #e91e63;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 8px rgba(233, 30, 99, 0.5);
+            transition: transform 0.2s ease;
+        }
+
+        .slider::-moz-range-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .slider-label {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            color: #c2185b;
+            font-weight: 500;
+        }
+
+        .special-message {
+            margin-top: 30px;
+            font-size: 1.4em;
+            color: #c2185b;
+            font-weight: 600;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s ease;
+            text-align: center;
+            font-style: italic;
+            text-shadow: 0 2px 4px rgba(233, 30, 99, 0.2);
+        }
+
+        .special-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .fade-out {
+            opacity: 0 !important;
+        }
+
+        /* Overlay for the next page */
+        .next-page-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+            transition: opacity 2s ease;
+        }
+
+        .next-page-overlay.fade-in {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* Floating hearts background */
+        .hearts-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .hearts-bg span {
+            position: absolute;
+            bottom: -50px;
+            font-size: 24px;
+            color: rgba(233, 30, 99, 0.3);
+            animation: floatUp 15s linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.3;
+            }
+            50% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-110vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .hearts-bg span:nth-child(1) { left: 10%; animation-delay: 0s; }
+        .hearts-bg span:nth-child(2) { left: 25%; animation-delay: 2s; font-size: 30px; }
+        .hearts-bg span:nth-child(3) { left: 40%; animation-delay: 4s; }
+        .hearts-bg span:nth-child(4) { left: 55%; animation-delay: 1s; font-size: 28px; }
+        .hearts-bg span:nth-child(5) { left: 70%; animation-delay: 3s; }
+        .hearts-bg span:nth-child(6) { left: 85%; animation-delay: 5s; font-size: 26px; }
+        .hearts-bg span:nth-child(7) { left: 15%; animation-delay: 6s; }
+        .hearts-bg span:nth-child(8) { left: 50%; animation-delay: 7s; font-size: 32px; }
+    </style>
+</head>
+<body>
+    <div class="hearts-bg">
+        <span>❤️</span>
+        <span>❤️</span>
+        <span>❤️</span>
+        <span>❤️</span>
+        <span>❤️</span>
+        <span>❤️</span>
+        <span>❤️</span>
+        <span>❤️</span>
+    </div>
+
+    <div class="container">
+        <h1 id="title">Complete My Heart</h1>
+        
+        <div class="heart-container" id="heartContainer">
+            <div class="heart-half heart-left"></div>
+            <div class="heart-half heart-right"></div>
+        </div>
+        
+        <p class="instruction" id="instruction">Slide to bring our hearts together</p>
+        
+        <div class="slider-container" id="sliderContainer">
+            <div class="slider-label">Move the slider →</div>
+            <input type="range" min="0" max="100" value="0" class="slider" id="heartSlider">
+            <div class="special-message" id="specialMessage">That's how sure I am about wanting you... 100%</div>
+        </div>
+    </div>
+
+    <div class="next-page-overlay" id="nextPageOverlay">
+        <iframe src="propose.html" style="width: 100%; height: 100%; border: none;"></iframe>
+    </div>
+
+    <script>
+        const heartContainer = document.getElementById('heartContainer');
+        const heartLeft = document.querySelector('.heart-left');
+        const heartRight = document.querySelector('.heart-right');
+        const title = document.getElementById('title');
+        const instruction = document.getElementById('instruction');
+        const nextPageOverlay = document.getElementById('nextPageOverlay');
+        const slider = document.getElementById('heartSlider');
+        const sliderContainer = document.getElementById('sliderContainer');
+        const specialMessage = document.getElementById('specialMessage');
+        
+        let combined = false;
+
+        // Slider control
+        slider.addEventListener('input', function() {
+            if (combined) return;
+            
+            const value = this.value;
+            
+            // Calculate position: starts at -80px, ends at 0px
+            const leftPosition = -80 + (80 * value / 100);
+            const rightPosition = 80 - (80 * value / 100);
+            
+            heartLeft.style.transform = `translateX(${leftPosition}px)`;
+            heartRight.style.transform = `translateX(${rightPosition}px)`;
+            
+            // When slider reaches 100%, combine hearts
+            if (value >= 100) {
+                combineHearts();
+            }
+        });
+
+        function combineHearts() {
+            combined = true;
+            
+            heartLeft.classList.add('snapping');
+            heartRight.classList.add('snapping');
+            
+            heartLeft.style.transform = 'translateX(0)';
+            heartRight.style.transform = 'translateX(0)';
+            
+            heartLeft.style.cursor = 'default';
+            heartRight.style.cursor = 'default';
+
+            // Show the special message
+            setTimeout(() => {
+                specialMessage.classList.add('show');
+            }, 500);
+
+            // Fade out instruction and title
+            setTimeout(() => {
+                instruction.classList.add('fade-out');
+                title.classList.add('fade-out');
+            }, 300);
+
+            // Start expanding and fading after hearts combine
+            setTimeout(() => {
+                heartContainer.classList.add('expanding');
+                specialMessage.classList.add('fade-out');
+                sliderContainer.classList.add('fade-out');
+            }, 3500);
+
+            // Fade in the next page (with extended delay)
+            setTimeout(() => {
+                nextPageOverlay.classList.add('fade-in');
+            }, 4500);
+        }
+    </script>
+</body>
+</html>
